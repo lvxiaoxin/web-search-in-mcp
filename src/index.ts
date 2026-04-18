@@ -8,17 +8,20 @@ const server = new McpServer({
   version: "1.0.0",
 });
 
-server.tool(
+server.registerTool(
   "web_search",
-  "Search Google and return structured results (title, URL, snippet) for a given query.",
   {
-    query: z.string().describe("The search query to look up on Google"),
-    num_results: z
-      .number()
-      .min(1)
-      .max(20)
-      .default(10)
-      .describe("Number of results to return (1-20, default 10)"),
+    description:
+      "Search Google and return structured results (title, URL, snippet) for a given query.",
+    inputSchema: {
+      query: z.string().describe("The search query to look up on Google"),
+      num_results: z
+        .number()
+        .min(1)
+        .max(20)
+        .default(10)
+        .describe("Number of results to return (1-20, default 10)"),
+    },
   },
   async ({ query, num_results }) => {
     try {

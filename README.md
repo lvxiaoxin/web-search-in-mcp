@@ -1,6 +1,12 @@
 # web-search-in-mcp
 
-An MCP server that provides a `web_search` tool for performing Google searches. Install it in any MCP-compatible agent (Claude Code, OpenClaw, etc.) to give the agent the ability to search the web dynamically.
+An MCP server that provides a `web_search` tool for performing Google searches.
+
+## Why?
+
+Many AI agents (like OpenClaw) only ship with a `web_fetch` tool that requires a pre-known URL. They have no way to dynamically decide *what* to search for. This MCP server fills that gap — it mocks a Google search request and returns structured results, giving any agent the capability to do dynamic web search.
+
+**You don't need this** if your agent already has a built-in search engine (e.g. Claude Code, GitHub Copilot). This is for agents that only have URL-based web fetching.
 
 ## Setup
 
