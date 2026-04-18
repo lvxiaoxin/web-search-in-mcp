@@ -4,11 +4,18 @@
   "description": "MCP server providing a web_search tool that scrapes Google search results",
   "type": "module",
   "main": "dist/index.js",
+  "bin": {
+    "web-search-in-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
   },
   "license": "MIT",
   "dependencies": {

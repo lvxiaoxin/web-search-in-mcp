@@ -8,11 +8,10 @@ Many AI agents (like OpenClaw) only ship with a `web_fetch` tool that requires a
 
 **You don't need this** if your agent already has a built-in search engine (e.g. Claude Code, GitHub Copilot). This is for agents that only have URL-based web fetching.
 
-## Setup
+## Install
 
 ```bash
-npm install
-npm run build
+npm install -g web-search-in-mcp
 ```
 
 ## Usage
@@ -23,8 +22,8 @@ Add to your MCP client's configuration. Most clients use a JSON config like this
 {
   "mcpServers": {
     "web-search": {
-      "command": "node",
-      "args": ["/absolute/path/to/web-search-in-mcp/dist/index.js"]
+      "command": "npx",
+      "args": ["web-search-in-mcp"]
     }
   }
 }
@@ -47,7 +46,9 @@ Search Google and return structured results.
 ## Development
 
 ```bash
+git clone <repo-url> && cd web-search-in-mcp
+npm install
+npm run build
 npm test          # run tests
 npm run test:watch # run tests in watch mode
-npm run build     # compile TypeScript
 ```
