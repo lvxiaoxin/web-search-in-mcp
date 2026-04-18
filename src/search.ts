@@ -26,7 +26,7 @@ export function parseSearchResults(html: string): SearchResult[] {
     const url = unwrapGoogleUrl(linkEl.attr("href") ?? "");
     const snippet = $(element).find("div.VwiC3b").text().trim();
 
-    if (title && url) {
+    if (title && url && url.startsWith("http")) {
       results.push({ title, url, snippet });
     }
   });
@@ -49,6 +49,7 @@ export async function googleSearch(
   const url = `https://www.google.com/search?${params.toString()}`;
 
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(10_000),
     headers: {
       "User-Agent": USER_AGENT,
       Accept: "text/html",
