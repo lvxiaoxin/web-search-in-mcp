@@ -39,6 +39,34 @@ describe("parseSearchResults", () => {
     expect(results).toEqual([]);
   });
 
+  it("unwraps Google redirect URLs", () => {
+    const html = `
+  <html><body><div id="search">
+    <div class="g">
+      <div class="yuRUbf"><a href="/url?q=https://example.com/real&sa=U&ved=xxx"><h3>Wrapped URL</h3></a></div>
+      <div class="VwiC3b">Result with redirect URL</div>
+    </div>
+  </div></body></html>`;
+    const results = parseSearchResults(html);
+    expect(results[0].url).toBe("https://example.com/real");
+  });
+
+  it("skips results with a title but no url", () => {
+    const html = `<html><body><div id="search"><div class="g">
+    <div class="yuRUbf"><a href=""><h3>Title Only</h3></a></div>
+    <div class="VwiC3b">snippet</div>
+  </div></div></body></html>`;
+    expect(parseSearchResults(html)).toHaveLength(0);
+  });
+
+  it("skips results with a url but no title", () => {
+    const html = `<html><body><div id="search"><div class="g">
+    <div class="yuRUbf"><a href="https://example.com"><h3></h3></a></div>
+    <div class="VwiC3b">snippet</div>
+  </div></div></body></html>`;
+    expect(parseSearchResults(html)).toHaveLength(0);
+  });
+
   it("skips results with missing title or url", () => {
     const html = `
     <html><body><div id="search">
