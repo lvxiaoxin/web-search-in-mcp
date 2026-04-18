@@ -33,3 +33,35 @@ export function parseSearchResults(html: string): SearchResult[] {
 
   return results;
 }
+
+const USER_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+export async function googleSearch(
+  query: string,
+  numResults: number = 10
+): Promise<SearchResult[]> {
+  const params = new URLSearchParams({
+    q: query,
+    num: String(numResults),
+  });
+
+  const url = `https://www.google.com/search?${params.toString()}`;
+
+  const response = await fetch(url, {
+    headers: {
+      "User-Agent": USER_AGENT,
+      Accept: "text/html",
+      "Accept-Language": "en-US,en;q=0.9",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Google search failed: ${response.status} ${response.statusText}`
+    );
+  }
+
+  const html = await response.text();
+  return parseSearchResults(html);
+}

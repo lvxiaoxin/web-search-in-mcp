@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { parseSearchResults } from "../src/search.js";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { parseSearchResults, googleSearch } from "../src/search.js";
 
 const MOCK_GOOGLE_HTML = `
 <html>
@@ -82,5 +82,56 @@ describe("parseSearchResults", () => {
     const results = parseSearchResults(html);
     expect(results).toHaveLength(1);
     expect(results[0].title).toBe("Valid");
+  });
+});
+
+describe("googleSearch", () => {
+  const mockFetch = vi.fn();
+
+  beforeEach(() => {
+    mockFetch.mockClear();
+    vi.stubGlobal("fetch", mockFetch);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("fetches Google with encoded query and returns parsed results", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      text: async () => MOCK_GOOGLE_HTML,
+    });
+
+    const results = await googleSearch("test query");
+
+    expect(mockFetch).toHaveBeenCalledOnce();
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("google.com/search");
+    expect(calledUrl).toContain("q=test+query");
+    expect(results).toHaveLength(2);
+    expect(results[0].title).toBe("Example Page One");
+  });
+
+  it("passes num_results as num parameter", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      text: async () => MOCK_GOOGLE_HTML,
+    });
+
+    await googleSearch("test", 5);
+
+    const calledUrl = mockFetch.mock.calls[0][0] as string;
+    expect(calledUrl).toContain("num=5");
+  });
+
+  it("throws on non-ok response", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 429,
+      statusText: "Too Many Requests",
+    });
+
+    await expect(googleSearch("test")).rejects.toThrow("Google search failed: 429 Too Many Requests");
   });
 });
