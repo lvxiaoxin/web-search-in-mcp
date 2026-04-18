@@ -1,7 +1,7 @@
 {
   "name": "web-search-in-mcp",
   "version": "1.0.0",
-  "description": "MCP server providing a web_search tool that scrapes Google search results",
+  "description": "MCP server providing a web_search tool via DuckDuckGo",
   "type": "module",
   "main": "dist/index.js",
   "bin": {

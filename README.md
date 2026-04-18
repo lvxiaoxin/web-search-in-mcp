@@ -1,10 +1,10 @@
 # web-search-in-mcp
 
-An MCP server that provides a `web_search` tool for performing Google searches.
+An MCP server that provides a `web_search` tool for performing web searches.
 
 ## Why?
 
-Many AI agents (like OpenClaw) only ship with a `web_fetch` tool that requires a pre-known URL. They have no way to dynamically decide *what* to search for. This MCP server fills that gap — it mocks a Google search request and returns structured results, giving any agent the capability to do dynamic web search.
+Many AI agents (like OpenClaw) only ship with a `web_fetch` tool that requires a pre-known URL. They have no way to dynamically decide *what* to search for. This MCP server fills that gap — it scrapes DuckDuckGo search results and returns structured data, giving any agent the capability to do dynamic web search.
 
 **You don't need this** if your agent already has a built-in search engine (e.g. Claude Code, GitHub Copilot). This is for agents that only have URL-based web fetching.
 
@@ -35,7 +35,7 @@ Refer to your agent's documentation for the exact config file location and forma
 
 ### `web_search`
 
-Search Google and return structured results.
+Search the web and return structured results.
 
 **Parameters:**
 - `query` (string, required) — the search query
