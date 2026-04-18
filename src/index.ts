@@ -2,7 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { googleSearch } from "./search.js";
+import { webSearch } from "./search.js";
 
 const server = new McpServer({
   name: "web-search",
@@ -13,9 +13,9 @@ server.registerTool(
   "web_search",
   {
     description:
-      "Search Google and return structured results (title, URL, snippet) for a given query.",
+      "Search the web and return structured results (title, URL, snippet) for a given query.",
     inputSchema: {
-      query: z.string().describe("The search query to look up on Google"),
+      query: z.string().describe("The search query to look up"),
       num_results: z
         .number()
         .min(1)
@@ -26,7 +26,7 @@ server.registerTool(
   },
   async ({ query, num_results }) => {
     try {
-      const results = await googleSearch(query, num_results);
+      const results = await webSearch(query, num_results);
 
       if (results.length === 0) {
         return {

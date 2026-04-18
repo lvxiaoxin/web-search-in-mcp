@@ -1,17 +1,25 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { parseSearchResults, googleSearch } from "../src/search.js";
+import { parseSearchResults, webSearch } from "../src/search.js";
 
-const MOCK_GOOGLE_HTML = `
+const MOCK_DDG_HTML = `
 <html>
 <body>
-  <div id="search">
-    <div class="g">
-      <div class="yuRUbf"><a href="https://example.com/page1"><h3>Example Page One</h3></a></div>
-      <div class="VwiC3b">This is the snippet for the first result.</div>
+  <div id="links" class="results">
+    <div class="result results_links results_links_deep web-result">
+      <div class="links_main links_deep result__body">
+        <h2 class="result__title">
+          <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fpage1&rut=abc123">Example Page One</a>
+        </h2>
+        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fpage1&rut=abc123">This is the snippet for the first result.</a>
+      </div>
     </div>
-    <div class="g">
-      <div class="yuRUbf"><a href="https://example.com/page2"><h3>Example Page Two</h3></a></div>
-      <div class="VwiC3b">This is the snippet for the second result.</div>
+    <div class="result results_links results_links_deep web-result">
+      <div class="links_main links_deep result__body">
+        <h2 class="result__title">
+          <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fpage2&rut=def456">Example Page Two</a>
+        </h2>
+        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fpage2&rut=def456">This is the snippet for the second result.</a>
+      </div>
     </div>
   </div>
 </body>
@@ -19,8 +27,8 @@ const MOCK_GOOGLE_HTML = `
 `;
 
 describe("parseSearchResults", () => {
-  it("extracts title, url, and snippet from Google HTML", () => {
-    const results = parseSearchResults(MOCK_GOOGLE_HTML);
+  it("extracts title, url, and snippet from DuckDuckGo HTML", () => {
+    const results = parseSearchResults(MOCK_DDG_HTML);
     expect(results).toHaveLength(2);
     expect(results[0]).toEqual({
       title: "Example Page One",
@@ -39,53 +47,82 @@ describe("parseSearchResults", () => {
     expect(results).toEqual([]);
   });
 
-  it("unwraps Google redirect URLs", () => {
+  it("unwraps DuckDuckGo redirect URLs", () => {
     const html = `
-  <html><body><div id="search">
-    <div class="g">
-      <div class="yuRUbf"><a href="/url?q=https://example.com/real&sa=U&ved=xxx"><h3>Wrapped URL</h3></a></div>
-      <div class="VwiC3b">Result with redirect URL</div>
-    </div>
-  </div></body></html>`;
+    <html><body>
+      <div class="result results_links results_links_deep web-result">
+        <h2 class="result__title">
+          <a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Freal&rut=xxx">Wrapped URL</a>
+        </h2>
+        <a class="result__snippet" href="#">Result with redirect URL</a>
+      </div>
+    </body></html>`;
     const results = parseSearchResults(html);
     expect(results[0].url).toBe("https://example.com/real");
   });
 
+  it("skips ad results", () => {
+    const html = `
+    <html><body>
+      <div class="result results_links results_links_deep result--ad">
+        <h2 class="result__title">
+          <a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fad.com&rut=xxx">Ad Result</a>
+        </h2>
+        <a class="result__snippet" href="#">Ad snippet</a>
+      </div>
+      <div class="result results_links results_links_deep web-result">
+        <h2 class="result__title">
+          <a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Forganic.com&rut=xxx">Organic Result</a>
+        </h2>
+        <a class="result__snippet" href="#">Organic snippet</a>
+      </div>
+    </body></html>`;
+    const results = parseSearchResults(html);
+    expect(results).toHaveLength(1);
+    expect(results[0].title).toBe("Organic Result");
+  });
+
   it("skips results with a title but no url", () => {
-    const html = `<html><body><div id="search"><div class="g">
-    <div class="yuRUbf"><a href=""><h3>Title Only</h3></a></div>
-    <div class="VwiC3b">snippet</div>
-  </div></div></body></html>`;
+    const html = `<html><body>
+      <div class="result web-result">
+        <h2 class="result__title"><a class="result__a" href="">Title Only</a></h2>
+        <a class="result__snippet" href="#">snippet</a>
+      </div>
+    </body></html>`;
     expect(parseSearchResults(html)).toHaveLength(0);
   });
 
   it("skips results with a url but no title", () => {
-    const html = `<html><body><div id="search"><div class="g">
-    <div class="yuRUbf"><a href="https://example.com"><h3></h3></a></div>
-    <div class="VwiC3b">snippet</div>
-  </div></div></body></html>`;
+    const html = `<html><body>
+      <div class="result web-result">
+        <h2 class="result__title"><a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com&rut=xxx"></a></h2>
+        <a class="result__snippet" href="#">snippet</a>
+      </div>
+    </body></html>`;
     expect(parseSearchResults(html)).toHaveLength(0);
   });
 
-  it("skips results with missing title or url", () => {
+  it("skips results with missing title and url", () => {
     const html = `
-    <html><body><div id="search">
-      <div class="g">
-        <div class="yuRUbf"><a href=""><h3></h3></a></div>
-        <div class="VwiC3b">Snippet but no title or url</div>
+    <html><body>
+      <div class="result web-result">
+        <h2 class="result__title"><a class="result__a" href=""></a></h2>
+        <a class="result__snippet" href="#">Snippet but no title or url</a>
       </div>
-      <div class="g">
-        <div class="yuRUbf"><a href="https://valid.com"><h3>Valid</h3></a></div>
-        <div class="VwiC3b">Good result</div>
+      <div class="result web-result">
+        <h2 class="result__title">
+          <a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fvalid.com&rut=xxx">Valid</a>
+        </h2>
+        <a class="result__snippet" href="#">Good result</a>
       </div>
-    </div></body></html>`;
+    </body></html>`;
     const results = parseSearchResults(html);
     expect(results).toHaveLength(1);
     expect(results[0].title).toBe("Valid");
   });
 });
 
-describe("googleSearch", () => {
+describe("webSearch", () => {
   const mockFetch = vi.fn();
 
   beforeEach(() => {
@@ -97,32 +134,30 @@ describe("googleSearch", () => {
     vi.restoreAllMocks();
   });
 
-  it("fetches Google with encoded query and returns parsed results", async () => {
+  it("fetches DuckDuckGo with encoded query and returns parsed results", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => MOCK_GOOGLE_HTML,
+      text: async () => MOCK_DDG_HTML,
     });
 
-    const results = await googleSearch("test query");
+    const results = await webSearch("test query");
 
     expect(mockFetch).toHaveBeenCalledOnce();
     const calledUrl = mockFetch.mock.calls[0][0] as string;
-    expect(calledUrl).toContain("google.com/search");
+    expect(calledUrl).toContain("html.duckduckgo.com/html/");
     expect(calledUrl).toContain("q=test+query");
     expect(results).toHaveLength(2);
     expect(results[0].title).toBe("Example Page One");
   });
 
-  it("passes num_results as num parameter", async () => {
+  it("limits results to num_results", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => MOCK_GOOGLE_HTML,
+      text: async () => MOCK_DDG_HTML,
     });
 
-    await googleSearch("test", 5);
-
-    const calledUrl = mockFetch.mock.calls[0][0] as string;
-    expect(calledUrl).toContain("num=5");
+    const results = await webSearch("test", 1);
+    expect(results).toHaveLength(1);
   });
 
   it("throws on non-ok response", async () => {
@@ -132,6 +167,6 @@ describe("googleSearch", () => {
       statusText: "Too Many Requests",
     });
 
-    await expect(googleSearch("test")).rejects.toThrow("Google search failed: 429 Too Many Requests");
+    await expect(webSearch("test")).rejects.toThrow("Search failed: 429 Too Many Requests");
   });
 });
