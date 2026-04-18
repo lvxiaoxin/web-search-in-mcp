@@ -17,7 +17,7 @@ npm run build
 
 ## Usage
 
-Add to your MCP client configuration. For Claude Code (`~/.claude/settings.json`):
+Add to your MCP client's configuration. Most clients use a JSON config like this:
 
 ```json
 {
@@ -29,6 +29,8 @@ Add to your MCP client configuration. For Claude Code (`~/.claude/settings.json`
   }
 }
 ```
+
+Refer to your agent's documentation for the exact config file location and format.
 
 ## Tool
 
