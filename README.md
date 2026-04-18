@@ -78,6 +78,61 @@ MCP Server (this package)
 - 10-second timeout to prevent hangs
 - No API key, no headless browser, no external dependencies beyond `cheerio`
 
+## Usage with OpenClaw
+
+[OpenClaw](https://github.com/nicepkg/openclaw) ships with a `web_fetch` tool but no built-in search. This MCP server gives your OpenClaw agent the ability to search the web autonomously.
+
+### Step 1: Install
+
+```bash
+npm install -g web-search-in-mcp
+```
+
+### Step 2: Register with mcporter
+
+OpenClaw uses [mcporter](https://mcporter.dev) to manage MCP servers. Add the server to your config:
+
+```bash
+mcporter config add web-search --command "web-search-in-mcp" --type stdio
+```
+
+This writes to `~/.openclaw/workspace/config/mcporter.json`.
+
+### Step 3: Verify
+
+```bash
+# List available tools
+mcporter list web-search --schema
+
+# Test a search
+mcporter call web-search.web_search query="latest AI news" num_results:5
+```
+
+### Step 4: Restart OpenClaw
+
+```bash
+openclaw gateway restart
+```
+
+Your agent can now use `web_search` through mcporter. For example, asking _"search for the latest news about AI"_ will trigger a real web search and return structured results.
+
+### How It Looks in Practice
+
+Once configured, your OpenClaw agent can:
+
+- **Search before answering** — instead of relying only on training data, it searches for up-to-date information
+- **Follow up with `web_fetch`** — search first to find relevant URLs, then fetch full page content
+- **Handle any language** — DuckDuckGo supports multilingual queries out of the box
+
+```
+User: "What happened in AI this week?"
+
+Agent flow:
+  1. web_search("AI news this week 2026")  →  structured results
+  2. web_fetch(top_result_url)             →  full article content
+  3. Summarize and reply
+```
+
 ## Development
 
 ```bash
