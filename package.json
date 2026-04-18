@@ -17,6 +17,17 @@
     "test:watch": "vitest",
     "prepublishOnly": "npm run build"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lvxiaoxin/web-search-in-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "web-search",
+    "duckduckgo",
+    "ai-agent",
+    "model-context-protocol"
+  ],
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
